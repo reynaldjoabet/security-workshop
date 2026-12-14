@@ -8,12 +8,12 @@ object Dependencies {
     val bouncycastle = "1.87"
     val password4j   = "1.8.4"
     val auth0        = "4.6.2"
-    val nimbusJwt    = "10.11"
+    val nimbusJwt    = "10.11.1"
     val nimbusOidc   = "11.39.1"
     val hedgehog     = "0.15.1"
     val pureconfig   = "0.17.11"
-    val flyway       = "13.13.0"
-    val awsV2        = "2.59.16"
+    val flyway       = "13.14.0"
+    val awsV2        = "2.60.4"
 
   }
   lazy val munit      = "org.scalameta" %% "munit"      % Versions.munit
