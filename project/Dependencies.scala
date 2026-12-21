@@ -4,7 +4,7 @@ object Dependencies {
 
   private object Versions {
 
-    val munit        = "1.3.6"
+    val munit        = "1.3.7"
     val bouncycastle = "1.87"
     val password4j   = "1.8.4"
     val auth0        = "4.6.2"
@@ -12,8 +12,8 @@ object Dependencies {
     val nimbusOidc   = "11.39.1"
     val hedgehog     = "0.15.1"
     val pureconfig   = "0.17.11"
-    val flyway       = "13.14.0"
-    val awsV2        = "2.60.4"
+    val flyway       = "13.15.0"
+    val awsV2        = "2.61.3"
 
   }
   lazy val munit      = "org.scalameta" %% "munit"      % Versions.munit
