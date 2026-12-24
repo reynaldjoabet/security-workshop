@@ -5,6 +5,7 @@ import com.nimbusds.jose.crypto.*;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jwt.*;
+import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import java.time.Instant;
 import java.util.*;
 import java.util.UUID;
@@ -39,6 +40,8 @@ public class BlockchainJWTService {
 		if (!jwt.verify(new ECDSAVerifier(publicKey))) {
 			throw new SecurityException("secp256k1 signature invalid");
 		}
-		return jwt.getJWTClaimsSet();
+		JWTClaimsSet claims = jwt.getJWTClaimsSet();
+		new DefaultJWTClaimsVerifier<>(null, Set.of("exp")).verify(claims, null); // refuses expired tokens
+		return claims;
 	}
 }

@@ -13,6 +13,7 @@ object Dependencies {
     val hedgehog     = "0.16.0"
     val pureconfig   = "0.17.12"
     val flyway       = "13.15.0"
+    val tink         = "1.24.0"
     val awsV2        = "2.61.7"
     val postgresql   = "42.7.15"
 
@@ -34,6 +35,9 @@ object Dependencies {
 
   lazy val nimbusdsOauth2OidcSdk =
     "com.nimbusds" % "oauth2-oidc-sdk" % Versions.nimbusOidc
+
+  // Nimbus loads it at run time for Ed25519, X25519 and XChaCha20
+  lazy val tink = "com.google.crypto.tink" % "tink" % Versions.tink % Runtime
 
   lazy val hedgehogSbt =
     "qa.hedgehog" %% "hedgehog-sbt" % Versions.hedgehog % Test

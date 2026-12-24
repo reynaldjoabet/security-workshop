@@ -7,11 +7,14 @@ import java.security.MessageDigest
 import scala.jdk.CollectionConverters.*
 import scala.util.Try
 
+import com.nimbusds.jose.{Option as _, *}
+import com.nimbusds.jose.crypto.RSASSASigner
+import com.nimbusds.jose.crypto.RSASSAVerifier
+import com.nimbusds.jose.util.Base64URL
+import com.nimbusds.jose.util.X509CertUtils
+import com.nimbusds.jwt.JWTClaimsSet
+import com.nimbusds.jwt.SignedJWT
 import javax.security.auth.x500.X500Principal
-import com.nimbusds.jose.*
-import com.nimbusds.jose.crypto.{RSASSASigner, RSASSAVerifier}
-import com.nimbusds.jose.util.{Base64URL, X509CertUtils}
-import com.nimbusds.jwt.{JWTClaimsSet, SignedJWT}
 
 object EidasJwtSigner {
 
@@ -43,8 +46,8 @@ object EidasJwtSigner {
   }
 
   /**
-    * Accepts a PS256 token whose x5c certificate was issued directly by the trust anchor. It does not
-    * check revocation, the certificate's eIDAS statements, or the token's `exp`.
+    * Accepts a PS256 token whose x5c certificate was issued directly by the trust anchor. It does
+    * not check revocation, the certificate's eIDAS statements, or the token's `exp`.
     */
   def validateQSealCertificate(
       token: String,

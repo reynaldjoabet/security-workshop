@@ -4,6 +4,8 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.Path
 
+import scala.jdk.CollectionConverters.*
+
 import org.flywaydb.core.api.output.MigrateResult
 import org.flywaydb.core.Flyway
 import pureconfig.*
@@ -71,7 +73,7 @@ object Main {
       .configure()
       .dataSource(url, username, password)
       .locations(location)
-      .initSql("SET lock_timeout = '5s'")
+      .jdbcProperties(Map("options" -> "-c lock_timeout=5s").asJava)
       .load()
 
 }

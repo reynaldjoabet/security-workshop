@@ -40,8 +40,13 @@ public class MultiSignatureConsensus {
 					"Payment requires " + requiredSignatures + " signatures but only has " + signatures.size());
 		}
 
+		Set<String> signers = new HashSet<>();
 		for (JWSObjectJSON.Signature sig : signatures) {
 			String keyId = sig.getHeader().getKeyID();
+			// Otherwise one cosigner could sign several times and count as several
+			if (!signers.add(keyId)) {
+				throw new SecurityException("Cosigner key " + keyId + " signed more than once");
+			}
 			ECKey cosignerKey = authorizedCosigners.stream().filter(k -> k.getKeyID().equals(keyId)).findFirst()
 					.orElseThrow(() -> new SecurityException("Unknown cosigner key: " + keyId));
 

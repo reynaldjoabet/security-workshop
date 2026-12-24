@@ -81,7 +81,7 @@ class DPoPManagerSpec extends munit.FunSuite {
   }
 
   test("refuses a proof made with another key") {
-    assertRefused(verify(proof(key = TestKeys.ecKey("thief"))), "jkt")
+    assertRefused(verify(proof(key = TestKeys.ecKey("thief"))), "JWK doesn't match")
   }
 
   test("refuses an access token that is not bound to a key") {

@@ -7,10 +7,14 @@ import java.util.concurrent.ConcurrentHashMap
 import scala.jdk.CollectionConverters.*
 import scala.util.Try
 
-import com.nimbusds.jose.jwk.{JWKMatcher, JWKSelector}
-import com.nimbusds.jose.jwk.source.{JWKSource, JWKSourceBuilder}
-import com.nimbusds.jose.proc.{JWSKeySelector, SecurityContext}
-import com.nimbusds.jose.{JWSHeader, KeySourceException}
+import com.nimbusds.jose.jwk.source.JWKSource
+import com.nimbusds.jose.jwk.source.JWKSourceBuilder
+import com.nimbusds.jose.jwk.JWKMatcher
+import com.nimbusds.jose.jwk.JWKSelector
+import com.nimbusds.jose.proc.JWSKeySelector
+import com.nimbusds.jose.proc.SecurityContext
+import com.nimbusds.jose.JWSHeader
+import com.nimbusds.jose.KeySourceException
 import com.nimbusds.jwt.proc.JWTClaimsSetAwareJWSKeySelector
 import com.nimbusds.jwt.JWTClaimsSet
 

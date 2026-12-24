@@ -1,8 +1,8 @@
 package example;
 
 import com.nimbusds.jose.*;
-import com.nimbusds.jose.crypto.ECDSASigner;
-import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.proc.*;
 import com.nimbusds.jwt.*;
 import com.nimbusds.jwt.proc.*;
@@ -16,7 +16,7 @@ public class CriticalHeaderService {
 	private static final String OB_TAN = "http://openbanking.org.uk/tan";
 
 	/** Signs with Open Banking-defined critical headers */
-	public String signWithOBCritHeaders(Payload payload, String tppIssuerId, ECKey signingKey) throws JOSEException {
+	public String signWithOBCritHeaders(Payload payload, String tppIssuerId, RSAKey signingKey) throws JOSEException {
 		long issuedAt = Instant.now().getEpochSecond();
 
 		JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.PS256).keyID(signingKey.getKeyID())
@@ -26,7 +26,7 @@ public class CriticalHeaderService {
 				.build();
 
 		JWSObject jws = new JWSObject(header, payload);
-		jws.sign(new ECDSASigner(signingKey));
+		jws.sign(new RSASSASigner(signingKey));
 		return jws.serialize(true); // detached for Open Banking message signing
 	}
 

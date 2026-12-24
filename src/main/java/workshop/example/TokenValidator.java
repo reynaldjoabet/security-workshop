@@ -1,9 +1,8 @@
 package example;
 
-import com.nimbusds.jose.jwk.source.RemoteJWKSet;
 import com.nimbusds.jose.proc.*;
 import com.nimbusds.jwt.proc.*;
-import java.net.URL;
+import java.net.URI;
 import java.util.*;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -15,14 +14,19 @@ public class TokenValidator {
 	private final ConfigurableJWTProcessor<SecurityContext> processor;
 
 	public TokenValidator(String jwksUrl) throws Exception {
-		JWKSource<SecurityContext> keySource = new RemoteJWKSet<>(new URL(jwksUrl));
+		this(JWKSourceBuilder.<SecurityContext>create(URI.create(jwksUrl).toURL()).build());
+	}
 
+	public TokenValidator(JWKSource<SecurityContext> keySource) {
 		processor = new DefaultJWTProcessor<>();
 		processor.setJWSKeySelector(new JWSVerificationKeySelector<>(JWSAlgorithm.ES256, keySource));
 
 		JWTClaimsSet requiredClaims = new JWTClaimsSet.Builder().issuer("https://auth.fintech.com").build();
 
-		processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(requiredClaims,
+		processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>("https://api.fintech.com", // aud: refuse
+																							// tokens issued for
+																							// another API
+				requiredClaims,
 				new HashSet<>(Arrays.asList("sub", "exp", "iat", "jti", "scope"))));
 	}
 

@@ -7,7 +7,7 @@ import java.util.{Date, UUID}
 import scala.jdk.CollectionConverters.*
 import scala.util.Try
 
-import com.nimbusds.jose.*
+import com.nimbusds.jose.{Option as _, *}
 import com.nimbusds.jose.crypto.ECDSASigner
 import com.nimbusds.jose.jwk.{ECKey, JWK}
 import com.nimbusds.jwt.*
@@ -53,9 +53,9 @@ object DPoPManager {
   }
 
   /**
-    * 2. Verifying: Ensure the API request is accompanied by a valid DPoP Proof JWT, with the checks of
-    * RFC 9449 section 4.3: header type, signature, method, URL, age, the access token's hash (`ath`)
-    * and key (`cnf.jkt`), and that the proof is used once.
+    *   2. Verifying: Ensure the API request is accompanied by a valid DPoP Proof JWT, with the
+    *      checks of RFC 9449 section 4.3: header type, signature, method, URL, age, the access
+    *      token's hash (`ath`) and key (`cnf.jkt`), and that the proof is used once.
     *
     * @param accessToken
     *   the access token, whose own signature and claims the caller has already verified

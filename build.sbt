@@ -43,6 +43,7 @@ lazy val root = rootProject
       auth0,
       nimbusdsJoseJwt,
       nimbusdsOauth2OidcSdk,
+      tink,
       hedgehogSbt,
       hedgehogCore,
       pureconfig,

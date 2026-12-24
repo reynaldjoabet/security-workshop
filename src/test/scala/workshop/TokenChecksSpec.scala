@@ -35,7 +35,7 @@ class TokenChecksSpec extends munit.FunSuite {
   test("TokenValidator refuses a token for another API") {
     assert(validator.validate(accessToken("https://api.fintech.com")).isRight)
     val refused = validator.validate(accessToken("https://other.fintech.com"))
-    assert(refused.left.exists(_.getMessage.contains("audience")), refused.toString)
+    assert(refused.left.exists(_.getMessage.contains("aud claim rejected")), refused.toString)
   }
 
   // ── JARMValidator ───────────────────────────────────────────────────────────

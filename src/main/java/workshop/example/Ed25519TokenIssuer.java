@@ -5,6 +5,7 @@ import com.nimbusds.jose.crypto.*;
 import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jose.jwk.gen.OctetKeyPairGenerator;
 import com.nimbusds.jwt.*;
+import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import java.time.Instant;
 import java.util.*;
 
@@ -27,6 +28,8 @@ public class Ed25519TokenIssuer {
 		if (!jwt.verify(new Ed25519Verifier(publicKey))) {
 			throw new SecurityException("Ed25519 signature verification failed");
 		}
-		return jwt.getJWTClaimsSet();
+		JWTClaimsSet claims = jwt.getJWTClaimsSet();
+		new DefaultJWTClaimsVerifier<>(null, Set.of("exp")).verify(claims, null); // refuses expired tokens
+		return claims;
 	}
 }

@@ -6,9 +6,9 @@ import java.util.*;
 public class SCAClaimsValidator {
 
 	private static final String PSD2_SCA_ACR = "urn:openbanking:psd2:sca";
-	private static final Set<String> VALID_AMR_COMBINATIONS = Set.of("pwd+otp", // password + OTP
-			"pwd+biom", // password + biometric
-			"hwk+pin" // hardware key + PIN
+	private static final Set<Set<String>> VALID_AMR_COMBINATIONS = Set.of(Set.of("pwd", "otp"), // password + OTP
+			Set.of("pwd", "biom"), // password + biometric
+			Set.of("hwk", "pin") // hardware key + PIN
 	);
 
 	public void requireSCA(JWTClaimsSet claims) throws Exception {
@@ -23,14 +23,13 @@ public class SCAClaimsValidator {
 		if (amr == null || amr.isEmpty()) {
 			throw new SecurityException("AMR claim absent — cannot confirm SCA factors");
 		}
-		String combined = String.join("+", amr.stream().sorted().toArray(String[]::new));
-		if (!VALID_AMR_COMBINATIONS.contains(combined)) {
-			throw new SecurityException("AMR combination '" + combined + "' does not satisfy SCA");
+		if (!VALID_AMR_COMBINATIONS.contains(new HashSet<>(amr))) {
+			throw new SecurityException("AMR combination '" + String.join("+", amr) + "' does not satisfy SCA");
 		}
 
 		// 3. Verify auth_time is recent (PSD2: SCA must not be older than 5 minutes for
 		// payments)
-		Date authTime = (Date) claims.getClaim("auth_time");
+		Date authTime = claims.getDateClaim("auth_time");
 		if (authTime == null || authTime.toInstant().isBefore(java.time.Instant.now().minusSeconds(300))) {
 			throw new SecurityException("SCA is stale — re-authentication required for payment");
 		}

@@ -14,8 +14,10 @@ public class ResilientJWKSourceFactory {
 	 * endpoint is down) - Health status reporting
 	 */
 	public JWKSource<SecurityContext> buildResilientJWKSource(String jwksUrl) throws Exception {
-		return JWKSourceBuilder.create(new URL(jwksUrl)).refreshAheadCache(15 * 60 * 1000L, // cache TTL: 15 minutes
-				true // refresh ahead before expiry
+		return JWKSourceBuilder.create(new URL(jwksUrl)).cache(15 * 60 * 1000L, // cache TTL: 15 minutes
+				15 * 1000L // wait at most 15s for a refresh
+		).refreshAheadCache(60 * 1000L, // refresh 1 minute before expiry
+				true // on a schedule, not only when a key is asked for
 		).rateLimited(30 * 1000L // min 30s between forced refreshes (on unknown kid)
 		).retrying(true) // retry once on transient HTTP failure
 				.outageTolerant(60 * 60 * 1000L // serve stale cache for up to 1 hour during outage
@@ -28,7 +30,7 @@ public class ResilientJWKSourceFactory {
 	 * JWKSetSourceWithHealthStatusReporting.Listener to your metrics system.
 	 */
 	public JWKSource<SecurityContext> buildWithHealthReporting(String jwksUrl) throws Exception {
-		return JWKSourceBuilder.create(new URL(jwksUrl)).refreshAheadCache(15 * 60 * 1000L, true).retrying(true)
+		return JWKSourceBuilder.create(new URL(jwksUrl)).cache(15 * 60 * 1000L, 15 * 1000L).refreshAheadCache(60 * 1000L, true).retrying(true)
 				.outageTolerant(60 * 60 * 1000L)
 				// .withHealthStatusReporting(listener) — wire to your metrics system
 				.build();

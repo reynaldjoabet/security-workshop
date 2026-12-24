@@ -15,7 +15,7 @@ public class StepUpAuthenticationEnforcer {
 
 	public AuthDecision evaluate(JWTClaimsSet claims, PaymentRequest payment) throws Exception {
 		String acr = claims.getStringClaim("acr");
-		Date authTime = (Date) claims.getClaim("auth_time");
+		Date authTime = claims.getDateClaim("auth_time");
 
 		boolean scaPerformed = HIGH_RISK_ACR.equals(acr);
 		boolean authTimeFresh = authTime != null

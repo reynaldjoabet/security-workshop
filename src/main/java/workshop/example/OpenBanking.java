@@ -16,9 +16,12 @@ import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.EncryptedJWT;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.nimbusds.jwt.proc.BadJWTException;
+import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Date;
+import java.util.Set;
 import java.util.UUID;
 
 class OpenBanking {
@@ -39,7 +42,17 @@ class OpenBanking {
 	public static boolean verifyToken(String token, RSAPublicKey publicKey) throws Exception {
 		SignedJWT signedJWT = SignedJWT.parse(token);
 		JWSVerifier verifier = new RSASSAVerifier(publicKey);
-		return signedJWT.verify(verifier);
+		if (!signedJWT.verify(verifier)) {
+			return false;
+		}
+		try {
+			new DefaultJWTClaimsVerifier<>("https://api.mybank.com",
+					new JWTClaimsSet.Builder().issuer("https://myapp.com").build(), Set.of("exp"))
+					.verify(signedJWT.getJWTClaimsSet(), null);
+			return true;
+		} catch (BadJWTException e) {
+			return false; // expired, or not for this API
+		}
 	}
 
 	public static String createEncryptedToken(RSAPublicKey recipientPublicKey) throws JOSEException {
