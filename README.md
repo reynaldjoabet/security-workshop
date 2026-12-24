@@ -443,7 +443,7 @@ The attacker can no longer swap the binding key, even if they captured the code 
      │     DPoP: <proof for this request>                                        │
      │──────────────────────────────────────────────────────────────────────────▶│
      │                                                                           │
-     │                                                  RS verifies proof key     │
+     │                                                  RS verifies proof key    │
      │                                                  matches token's cnf.jkt  │
 ```
 `PKCE binds the code to the initiating client's secret material in flight; dpop_jkt binds the code to the key the resulting token will be bound to.`
