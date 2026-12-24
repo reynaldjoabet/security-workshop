@@ -48,8 +48,13 @@ lazy val root = rootProject
       pureconfig,
       pureconfigGeneric,
       flyway,
+      flywayPostgresql,
+      postgresql % Runtime,
+      testcontainersPostgresql,
       rds
-    )
+    ),
+    // Testcontainers removes its containers when the test JVM ends
+    Test / fork := true
     // exportJars defaults to true in sbt 2.x; set false if getResource("/") breaks
     // exportJars := false,
   )

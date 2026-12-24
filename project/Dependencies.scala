@@ -10,10 +10,13 @@ object Dependencies {
     val auth0        = "4.6.2"
     val nimbusJwt    = "10.11.1"
     val nimbusOidc   = "11.39.1"
-    val hedgehog     = "0.15.1"
-    val pureconfig   = "0.17.11"
+    val hedgehog     = "0.16.0"
+    val pureconfig   = "0.17.12"
     val flyway       = "13.15.0"
-    val awsV2        = "2.61.3"
+    val awsV2        = "2.61.7"
+    val postgresql   = "42.7.15"
+
+    val testcontainers = "2.0.5"
 
   }
   lazy val munit      = "org.scalameta" %% "munit"      % Versions.munit
@@ -47,5 +50,14 @@ object Dependencies {
 
   lazy val flyway = "org.flywaydb"           % "flyway-core" % Versions.flyway
   lazy val rds    = "software.amazon.awssdk" % "rds"         % Versions.awsV2
+
+  // Flyway finds both at run time: its PostgreSQL support is a module of its own
+  lazy val flywayPostgresql =
+    "org.flywaydb" % "flyway-database-postgresql" % Versions.flyway % Runtime
+
+  lazy val postgresql = "org.postgresql" % "postgresql" % Versions.postgresql
+
+  lazy val testcontainersPostgresql =
+    "org.testcontainers" % "testcontainers-postgresql" % Versions.testcontainers % Test
 
 }
