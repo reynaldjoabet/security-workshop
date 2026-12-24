@@ -1,33 +1,29 @@
 package workshop
 
-import java.util.Date
-
+import scala.jdk.CollectionConverters.*
 import scala.util.Try
 
 import com.nimbusds.jose.jwk.source.JWKSource
 import com.nimbusds.jose.proc.{JWSVerificationKeySelector, SecurityContext}
 import com.nimbusds.jose.JWSAlgorithm
-import com.nimbusds.jwt.{JWTClaimsSet, SignedJWT}
 import com.nimbusds.jwt.proc.{DefaultJWTClaimsVerifier, DefaultJWTProcessor}
+import com.nimbusds.jwt.JWTClaimsSet
 
 object JARMValidator {
 
+  /**
+    * Checks the signature, `iss`, `aud` (our own client id) and `exp` as JARM requires, then `state`,
+    * and returns the authorization code.
+    */
   def validateAuthorizationResponse(
       jarmToken: String,
       expectedState: String,
-      expectedIssuer: String
+      expectedIssuer: String,
+      clientId: String
   )(using keySource: JWKSource[SecurityContext]): Either[String, String] =
     for {
-      jwt   <- Try(SignedJWT.parse(jarmToken)).toEither.left.map(_.getMessage)
-      _     <- verifySignature(jwt, keySource)
-      claims = jwt.getJWTClaimsSet
-      _     <- Either.cond(
-             claims.getIssuer == expectedIssuer,
-             (),
-             "Issuer mismatch"
-           )
-      _ <- Either.cond(!isExpired(claims), (), "JARM token expired")
-      _ <- Either.cond(
+      claims <- verifiedClaims(jarmToken, expectedIssuer, clientId)
+      _      <- Either.cond(
              claims.getStringClaim("state") == expectedState,
              (),
              "State mismatch — CSRF suspected"
@@ -36,20 +32,23 @@ object JARMValidator {
                 .toRight("Missing authorization code in JARM response")
     } yield code
 
-  private def verifySignature(
-      jwt: SignedJWT,
-      keySource: JWKSource[SecurityContext]
-  ): Either[String, Unit] = {
+  private def verifiedClaims(
+      jarmToken: String,
+      expectedIssuer: String,
+      clientId: String
+  )(using keySource: JWKSource[SecurityContext]): Either[String, JWTClaimsSet] = {
     val processor = new DefaultJWTProcessor[SecurityContext]()
     processor.setJWSKeySelector(
       new JWSVerificationKeySelector(JWSAlgorithm.ES256, keySource)
     )
-    Try(processor.process(jwt.serialize(), null)).toEither.left
-      .map(_.getMessage)
-      .map(_ => ())
+    processor.setJWTClaimsSetVerifier(
+      new DefaultJWTClaimsVerifier(
+        clientId,
+        new JWTClaimsSet.Builder().issuer(expectedIssuer).build(),
+        Set("exp").asJava
+      )
+    )
+    Try(processor.process(jarmToken, null)).toEither.left.map(_.getMessage)
   }
-
-  private def isExpired(claims: JWTClaimsSet): Boolean =
-    Option(claims.getExpirationTime).exists(_.before(new Date()))
 
 }

@@ -16,6 +16,7 @@ import com.nimbusds.jwt.{JWTClaimsSet, SignedJWT}
 object EidasJwtSigner {
 
   private given CanEqual[X500Principal, X500Principal] = CanEqual.derived
+  private given CanEqual[JWSAlgorithm, JWSAlgorithm]   = CanEqual.derived
 
   def signWithQSealCertificate(
       claims: JWTClaimsSet,
@@ -41,35 +42,60 @@ object EidasJwtSigner {
     jwt.serialize()
   }
 
+  /**
+    * Accepts a PS256 token whose x5c certificate was issued directly by the trust anchor. It does not
+    * check revocation, the certificate's eIDAS statements, or the token's `exp`.
+    */
   def validateQSealCertificate(
       token: String,
       trustAnchor: X509Certificate
   ): Either[String, JWTClaimsSet] =
     for {
-      jwt      <- Try(SignedJWT.parse(token)).toEither.left.map(_.getMessage)
-      certChain = jwt.getHeader.getX509CertChain.asScala.toList
-      leafCert <- Try(
-                    X509CertUtils.parse(certChain.head.decode())
-                  ).toEither.left.map(_.getMessage)
-      _ <- validateCertChain(leafCert, trustAnchor)
-      _ <- Try(
-             jwt.verify(
-               new RSASSAVerifier(leafCert.getPublicKey.asInstanceOf[RSAPublicKey])
-             )
-           ).toEither.left.map(_.getMessage)
-    } yield jwt.getJWTClaimsSet
+      jwt <- attempt(SignedJWT.parse(token))
+      _   <- Either.cond(
+             jwt.getHeader.getAlgorithm == JWSAlgorithm.PS256,
+             (),
+             s"Unexpected algorithm: ${jwt.getHeader.getAlgorithm}"
+           )
+      leafCert  <- leafCertificate(jwt)
+      _         <- validateIssuedBy(leafCert, trustAnchor)
+      publicKey <- leafCert.getPublicKey match {
+                     case key: RSAPublicKey => Right(key)
+                     case _                 => Left("Certificate does not hold an RSA key")
+                   }
+      // verify answers false for a wrong signature, it doesn't throw
+      verified <- attempt(jwt.verify(new RSASSAVerifier(publicKey)))
+      _        <- Either.cond(verified, (), "Invalid signature")
+      claims   <- attempt(jwt.getJWTClaimsSet)
+    } yield claims
 
-  private def validateCertChain(
+  private def attempt[A](body: => A): Either[String, A] =
+    Try(body).toEither.left.map(_.getMessage)
+
+  private def leafCertificate(jwt: SignedJWT): Either[String, X509Certificate] =
+    Option(jwt.getHeader.getX509CertChain)
+      .flatMap(_.asScala.headOption)
+      .flatMap(encoded => Option(X509CertUtils.parse(encoded.decode())))
+      .toRight("Missing or malformed x5c certificate")
+
+  // The issuer name alone proves nothing, anyone can write it into a certificate: the anchor's key
+  // must have signed the certificate.
+  private def validateIssuedBy(
       leafCert: X509Certificate,
       trustAnchor: X509Certificate
-  ): Either[String, Unit] = {
-    val issuedByTrustAnchor =
-      leafCert.getIssuerX500Principal == trustAnchor.getSubjectX500Principal
-    Either.cond(
-      issuedByTrustAnchor,
-      (),
-      s"Certificate not issued by trust anchor: ${trustAnchor.getSubjectX500Principal}"
-    )
-  }
+  ): Either[String, Unit] =
+    for {
+      _ <- Either.cond(
+             leafCert.getIssuerX500Principal == trustAnchor.getSubjectX500Principal,
+             (),
+             s"Certificate not issued by trust anchor: ${trustAnchor.getSubjectX500Principal}"
+           )
+      _ <- Try(leafCert.verify(trustAnchor.getPublicKey)).toEither.left
+             .map(_ => "Certificate not signed by trust anchor")
+      _ <- Try {
+             leafCert.checkValidity()
+             trustAnchor.checkValidity()
+           }.toEither.left.map(_ => "Certificate expired or not yet valid")
+    } yield ()
 
 }

@@ -8,10 +8,8 @@ trait Greeting {
   lazy val greeting: String = "hello"
 }
 
-opaque type UserId = String
+opaque type UserId <: String = String
+
 object UserId {
-
-  def apply(id: String): UserId                = id
-  extension (userId: UserId) def value: String = userId
-
+  inline def apply(value: String): UserId = value
 }

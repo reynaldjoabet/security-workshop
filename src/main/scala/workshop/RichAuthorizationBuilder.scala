@@ -20,7 +20,7 @@ object RichAuthorizationBuilder {
     "locations"        -> List("https://api.bank.com/payments").asJava,
     "instructedAmount" -> Map(
       "currency" -> currency,
-      "amount"   -> amount.toString
+      "amount"   -> amount.bigDecimal.toPlainString // toString can give "1E+3"
     ).asJava,
     "creditorAccount" -> Map(
       "iban" -> creditorIban

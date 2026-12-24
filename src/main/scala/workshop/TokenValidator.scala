@@ -15,12 +15,10 @@ import com.nimbusds.jwt.proc.{
 }
 import com.nimbusds.jwt.JWTClaimsSet
 
-class TokenValidator(jwksUrl: String) {
+class TokenValidator(keySource: JWKSource[SecurityContext]) {
 
-  private val keySource: JWKSource[SecurityContext] =
-    JWKSourceBuilder
-      .create[SecurityContext](URI.create(jwksUrl).toURL())
-      .build()
+  def this(jwksUrl: String) =
+    this(JWKSourceBuilder.create[SecurityContext](URI.create(jwksUrl).toURL()).build())
 
   private val processor: ConfigurableJWTProcessor[SecurityContext] = {
     val p = new DefaultJWTProcessor[SecurityContext]()
@@ -33,7 +31,11 @@ class TokenValidator(jwksUrl: String) {
       .issuer("https://auth.fintech.com")
       .build()
     p.setJWTClaimsSetVerifier(
-      new DefaultJWTClaimsVerifier(requiredClaims, Set("sub", "exp").asJava)
+      new DefaultJWTClaimsVerifier(
+        "https://api.fintech.com", // aud: refuse tokens issued for another API
+        requiredClaims,
+        Set("sub", "exp").asJava
+      )
     )
     p
   }

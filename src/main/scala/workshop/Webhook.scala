@@ -7,7 +7,7 @@ import com.nimbusds.jose.jwk.RSAKey
 import com.nimbusds.jose.JWEObject
 
 // Represents a business error or validation failure
-enum WebhookError {
+enum WebhookError derives CanEqual {
 
   case ParseFailure(msg: String)
   case DecryptionFailure(msg: String)
